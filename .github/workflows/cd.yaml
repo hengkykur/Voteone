@@ -1,0 +1,49 @@
+name: Continuous Deployment
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install AlgoKit
+        run: pipx install algokit
+
+      - name: Bootstrap dependencies
+        run: algokit project bootstrap all --project-name 'VoteOne'
+
+      - name: Configure git
+        shell: bash
+        run: |
+          # set git user and email as test invoke git
+          git config --global user.email "actions@github.com" && git config --global user.name "github-actions"
+
+      - name: Audit python dependencies
+        run: algokit project run audit --project-name 'VoteOne'
+
+      - name: Lint and format python dependencies
+        run: algokit project run lint --project-name 'VoteOne'
+
+      - name: Run tests
+        shell: bash
+        run: |
+          set -o pipefail
+          algokit project run test --project-name 'VoteOne'
+
+      - name: Build smart contracts
+        run: algokit project run build --project-name 'VoteOne'
+
+      - name: Scan with Semgrep
+        run: |
+          python -m pip install semgrep
+          semgrep --config=auto --error --strict --exclude-rule generic.secrets.security.detected-generic-secret.detected-generic-secret.semgrep-legacy.30980 .

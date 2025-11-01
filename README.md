@@ -1,10 +1,23 @@
 # VoteOne
 
-Welcome to your new AlgoKit project!
+A decentralized voting application built with AlgoKit and Algorand smart contracts.
+
+## Features
+
+- 🗳️ Secure voting for two candidates (A and B)
+- 📊 Real-time vote counting
+- 👑 Owner-controlled vote reset functionality
+- 🔒 Built on Algorand blockchain for transparency and security
+
+## Smart Contract Methods
+
+- `vote(candidate)` - Vote for candidate "A" or "B"
+- `get_vote_count_a()` - Get total votes for candidate A
+- `get_vote_count_b()` - Get total votes for candidate B
+- `get_total_votes()` - Get total number of votes cast
+- `reset_votes()` - Reset all votes (owner only)
 
 This is your workspace root. A `workspace` in AlgoKit is an orchestrated collection of standalone projects (backends, smart contracts, frontend apps and etc).
-
-By default, `projects_root_path` parameter is set to `projects`. Which instructs AlgoKit CLI to create a new directory under `projects` directory when new project is instantiated via `algokit init` at the root of the workspace.
 
 ## Getting Started
 
