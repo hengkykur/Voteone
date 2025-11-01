@@ -1,0 +1,286 @@
+#pragma version 11
+#pragma typetrack false
+
+// algopy.arc4.ARC4Contract.approval_program() -> uint64:
+main:
+    intcblock 0 1 2
+    bytecblock "votes_a" "votes_b" 0x151f7c75 "owner"
+    txn ApplicationID
+    bnz main_after_if_else@2
+    // smart_contracts/voteone/contract.py:7-8
+    // # Initialize vote counters
+    // self.votes_a = GlobalState(UInt64(0))
+    bytec_0 // "votes_a"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/voteone/contract.py:9
+    // self.votes_b = GlobalState(UInt64(0))
+    bytec_1 // "votes_b"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/voteone/contract.py:10-11
+    // # Store contract owner
+    // self.owner = GlobalState(Txn.sender)
+    bytec_3 // "owner"
+    txn Sender
+    app_global_put
+
+main_after_if_else@2:
+    // smart_contracts/voteone/contract.py:5
+    // class Voteone(ARC4Contract):
+    txn NumAppArgs
+    bz main___algopy_default_create@15
+    txn OnCompletion
+    !
+    assert // OnCompletion must be NoOp
+    txn ApplicationID
+    assert
+    pushbytess 0x21d35bed 0x235aef11 0x62a7e9aa 0xc2f97c85 0x55b24a06 0x02bece11 // method "vote(string)string", method "get_vote_count_a()uint64", method "get_vote_count_b()uint64", method "get_total_votes()uint64", method "reset_votes()string", method "hello(string)string"
+    txna ApplicationArgs 0
+    match vote get_vote_count_a get_vote_count_b get_total_votes reset_votes hello
+    err
+
+main___algopy_default_create@15:
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    assert // OnCompletion must be NoOp && can only call when creating
+    intc_1 // 1
+    return
+
+
+// smart_contracts.voteone.contract.Voteone.vote[routing]() -> void:
+vote:
+    // smart_contracts/voteone/contract.py:13
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    dup
+    // smart_contracts/voteone/contract.py:16-17
+    // # Validate candidate choice
+    // if candidate == String("A"):
+    pushbytes "A"
+    ==
+    bz vote_else_body@3
+    // smart_contracts/voteone/contract.py:18
+    // self.votes_a.value = self.votes_a.value + UInt64(1)
+    intc_0 // 0
+    bytec_0 // "votes_a"
+    app_global_get_ex
+    assert // check self.votes_a exists
+    intc_1 // 1
+    +
+    bytec_0 // "votes_a"
+    swap
+    app_global_put
+    // smart_contracts/voteone/contract.py:19
+    // return String("Success: Vote recorded for Candidate A")
+    pushbytes "Success: Vote recorded for Candidate A"
+
+vote_after_inlined_smart_contracts.voteone.contract.Voteone.vote@6:
+    // smart_contracts/voteone/contract.py:13
+    // @abimethod()
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+vote_else_body@3:
+    // smart_contracts/voteone/contract.py:20
+    // elif candidate == String("B"):
+    dup
+    pushbytes "B"
+    ==
+    bz vote_else_body@5
+    // smart_contracts/voteone/contract.py:21
+    // self.votes_b.value = self.votes_b.value + UInt64(1)
+    intc_0 // 0
+    bytec_1 // "votes_b"
+    app_global_get_ex
+    assert // check self.votes_b exists
+    intc_1 // 1
+    +
+    bytec_1 // "votes_b"
+    swap
+    app_global_put
+    // smart_contracts/voteone/contract.py:22
+    // return String("Success: Vote recorded for Candidate B")
+    pushbytes "Success: Vote recorded for Candidate B"
+    // smart_contracts/voteone/contract.py:13
+    // @abimethod()
+    b vote_after_inlined_smart_contracts.voteone.contract.Voteone.vote@6
+
+vote_else_body@5:
+    // smart_contracts/voteone/contract.py:24
+    // return String("Error: Invalid candidate! Choose 'A' or 'B'")
+    pushbytes "Error: Invalid candidate! Choose 'A' or 'B'"
+    // smart_contracts/voteone/contract.py:13
+    // @abimethod()
+    b vote_after_inlined_smart_contracts.voteone.contract.Voteone.vote@6
+
+
+// smart_contracts.voteone.contract.Voteone.get_vote_count_a[routing]() -> void:
+get_vote_count_a:
+    // smart_contracts/voteone/contract.py:29
+    // return self.votes_a.value
+    intc_0 // 0
+    bytec_0 // "votes_a"
+    app_global_get_ex
+    assert // check self.votes_a exists
+    // smart_contracts/voteone/contract.py:26
+    // @abimethod()
+    itob
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// smart_contracts.voteone.contract.Voteone.get_vote_count_b[routing]() -> void:
+get_vote_count_b:
+    // smart_contracts/voteone/contract.py:34
+    // return self.votes_b.value
+    intc_0 // 0
+    bytec_1 // "votes_b"
+    app_global_get_ex
+    assert // check self.votes_b exists
+    // smart_contracts/voteone/contract.py:31
+    // @abimethod()
+    itob
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// smart_contracts.voteone.contract.Voteone.get_total_votes[routing]() -> void:
+get_total_votes:
+    // smart_contracts/voteone/contract.py:39
+    // return self.votes_a.value + self.votes_b.value
+    intc_0 // 0
+    bytec_0 // "votes_a"
+    app_global_get_ex
+    assert // check self.votes_a exists
+    intc_0 // 0
+    bytec_1 // "votes_b"
+    app_global_get_ex
+    assert // check self.votes_b exists
+    +
+    // smart_contracts/voteone/contract.py:36
+    // @abimethod()
+    itob
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// smart_contracts.voteone.contract.Voteone.reset_votes[routing]() -> void:
+reset_votes:
+    // smart_contracts/voteone/contract.py:44
+    // if Txn.sender != self.owner.value:
+    txn Sender
+    intc_0 // 0
+    bytec_3 // "owner"
+    app_global_get_ex
+    assert // check self.owner exists
+    !=
+    bz reset_votes_after_if_else@3
+    // smart_contracts/voteone/contract.py:45
+    // return String("Error: Only owner can reset votes")
+    pushbytes "Error: Only owner can reset votes"
+
+reset_votes_after_inlined_smart_contracts.voteone.contract.Voteone.reset_votes@4:
+    // smart_contracts/voteone/contract.py:41
+    // @abimethod()
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+reset_votes_after_if_else@3:
+    // smart_contracts/voteone/contract.py:47
+    // self.votes_a.value = UInt64(0)
+    bytec_0 // "votes_a"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/voteone/contract.py:48
+    // self.votes_b.value = UInt64(0)
+    bytec_1 // "votes_b"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/voteone/contract.py:49
+    // return String("Success: Votes reset by owner")
+    pushbytes "Success: Votes reset by owner"
+    // smart_contracts/voteone/contract.py:41
+    // @abimethod()
+    b reset_votes_after_inlined_smart_contracts.voteone.contract.Voteone.reset_votes@4
+
+
+// smart_contracts.voteone.contract.Voteone.hello[routing]() -> void:
+hello:
+    // smart_contracts/voteone/contract.py:51
+    // @abimethod()
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    // smart_contracts/voteone/contract.py:54
+    // return String("Hello, ") + name
+    pushbytes "Hello, "
+    swap
+    concat
+    // smart_contracts/voteone/contract.py:51
+    // @abimethod()
+    dup
+    len
+    itob
+    extract 6 2
+    swap
+    concat
+    bytec_2 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
